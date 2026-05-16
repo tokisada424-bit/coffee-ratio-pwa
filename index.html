@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1a1208" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CoffeRatio" />
+  <title>CoffeeRatio</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="logo">
+          <span class="logo-icon">☕</span>
+          <span class="logo-text">CoffeeRatio</span>
+        </div>
+        <button class="history-toggle-btn" id="historyToggleBtn" aria-label="履歴">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span class="history-badge" id="historyBadge" style="display:none">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- HOT / ICE Toggle -->
+      <section class="section brew-type-section">
+        <div class="segment-control">
+          <button class="segment-btn active" id="btnHot" data-type="HOT">
+            <span class="segment-icon">♨</span> HOT
+          </button>
+          <button class="segment-btn" id="btnIce" data-type="ICE">
+            <span class="segment-icon">❄</span> ICE
+          </button>
+        </div>
+      </section>
+
+      <!-- Calculator -->
+      <section class="section calc-section">
+        <div class="section-label">レシピ計算</div>
+
+        <!-- Ratio Presets -->
+        <div class="ratio-presets">
+          <span class="presets-label">比率 プリセット</span>
+          <div class="preset-btns">
+            <button class="preset-btn" data-ratio="15">1:15</button>
+            <button class="preset-btn" data-ratio="16.5">1:16.5</button>
+            <button class="preset-btn active" data-ratio="17">1:17</button>
+          </div>
+        </div>
+
+        <!-- Ratio Input -->
+        <div class="input-row ratio-row">
+          <label class="input-label">比率（湯/豆）</label>
+          <div class="input-with-unit">
+            <input type="number" id="ratioInput" class="calc-input ratio-input" value="17" step="0.5" min="1" inputmode="decimal" />
+            <span class="unit">×</span>
+          </div>
+        </div>
+
+        <!-- Beans & Water -->
+        <div class="calc-grid">
+          <div class="calc-card beans-card">
+            <div class="calc-card-label">豆</div>
+            <div class="input-with-unit">
+              <input type="number" id="beansInput" class="calc-input main-input" placeholder="15.0" step="0.1" min="0" inputmode="decimal" />
+              <span class="unit">g</span>
+            </div>
+          </div>
+          <div class="calc-divider">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M8 12h8M13 8l4 4-4 4"/>
+            </svg>
+          </div>
+          <div class="calc-card water-card">
+            <div class="calc-card-label">お湯</div>
+            <div class="input-with-unit">
+              <input type="number" id="waterInput" class="calc-input main-input" placeholder="255" step="1" min="0" inputmode="decimal" />
+              <span class="unit">g</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ICE Input (hidden by default) -->
+        <div class="ice-row" id="iceRow" style="display:none">
+          <div class="input-row">
+            <label class="input-label">
+              <span class="ice-label-icon">❄</span> 氷
+            </label>
+            <div class="input-with-unit">
+              <input type="number" id="iceInput" class="calc-input" placeholder="100" step="1" min="0" inputmode="decimal" />
+              <span class="unit">g</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result Summary -->
+        <div class="result-summary" id="resultSummary" style="display:none">
+          <div class="result-line" id="resultLine">—</div>
+        </div>
+      </section>
+
+      <!-- Recipe Info -->
+      <section class="section info-section">
+        <div class="section-label">レシピ情報</div>
+
+        <div class="input-row">
+          <label class="input-label">日時 <span class="required">*</span></label>
+          <input type="datetime-local" id="dateInput" class="form-input" />
+        </div>
+
+        <!-- Advanced Settings Accordion -->
+        <details class="advanced-details" id="advancedDetails">
+          <summary class="advanced-summary">
+            <span>詳細設定</span>
+            <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </summary>
+          <div class="advanced-content">
+            <div class="input-row">
+              <label class="input-label">使用した豆</label>
+              <input type="text" id="beansNameInput" class="form-input" placeholder="例: Ethiopia Yirgacheffe" />
+            </div>
+
+            <div class="input-row">
+              <label class="input-label">挽き目</label>
+              <select id="grindInput" class="form-input form-select">
+                <option value="">選択してください</option>
+                <option value="極細">極細</option>
+                <option value="細">細</option>
+                <option value="中細">中細</option>
+                <option value="中">中</option>
+                <option value="中粗">中粗</option>
+                <option value="粗">粗</option>
+              </select>
+            </div>
+
+            <div class="input-row-2col">
+              <div class="input-row">
+                <label class="input-label">蒸らし</label>
+                <div class="input-with-unit">
+                  <input type="number" id="bloomInput" class="form-input" placeholder="30" step="1" min="0" inputmode="numeric" />
+                  <span class="unit">sec</span>
+                </div>
+              </div>
+              <div class="input-row">
+                <label class="input-label">抽出</label>
+                <div class="input-with-unit">
+                  <input type="number" id="extractInput" class="form-input" placeholder="180" step="1" min="0" inputmode="numeric" />
+                  <span class="unit">sec</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="input-row">
+              <label class="input-label">メモ</label>
+              <textarea id="memoInput" class="form-input form-textarea" placeholder="味の感想、改善点など..." rows="3"></textarea>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- Actions -->
+      <section class="section actions-section">
+        <button class="btn-save" id="saveBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/>
+          </svg>
+          Notionに保存
+        </button>
+        <button class="btn-clear" id="clearBtn">クリア</button>
+      </section>
+
+      <!-- History Panel -->
+      <section class="section history-section" id="historySection" style="display:none">
+        <div class="section-label">
+          履歴
+          <button class="clear-all-btn" id="clearAllBtn">すべて削除</button>
+        </div>
+        <div class="history-list" id="historyList">
+          <div class="history-empty">まだ履歴がありません</div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Offline Banner -->
+    <div class="offline-banner" id="offlineBanner" style="display:none">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18.364 5.636a9 9 0 010 12.728M15.536 8.464a5 5 0 010 7.072M2 2l20 20M8.464 8.464A5 5 0 006 12c0 1.48.645 2.807 1.667 3.739M5.636 5.636A9 9 0 003 12c0 2.662 1.155 5.053 3 6.707"/>
+      </svg>
+      オフライン中 — 計算のみ利用可能
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

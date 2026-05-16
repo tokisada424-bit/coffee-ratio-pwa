@@ -1,0 +1,26 @@
+{
+  "name": "CoffeeRatio",
+  "short_name": "CoffeeRatio",
+  "description": "コーヒー抽出レシピ計算 & Notion履歴保存",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#12100a",
+  "theme_color": "#1a1208",
+  "orientation": "portrait",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["food", "utilities"]
+}
